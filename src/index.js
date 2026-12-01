@@ -2,7 +2,6 @@ var React = require('react');
 var clamp = require('./clamp.js');
 var pick = require('object.pick');
 var PropTypes = require('prop-types');
-var ReactDOM = require('react-dom');
 
 /**
  * multuline text-overflow: ellipsis
@@ -22,14 +21,14 @@ Dotdotdot.prototype.componentDidMount = function() {
   window.addEventListener('resize', this.update, false);
   // NOTE: It's possible, not all fonts are loaded on window.load
   window.addEventListener('load', this.update, false);
-  this.dotdotdot(ReactDOM.findDOMNode(this.container));
+  this.dotdotdot(this.container);
 };
 Dotdotdot.prototype.componentWillUnmount = function() {
   window.removeEventListener('resize', this.update, false);
   window.removeEventListener('load', this.update, false);
 };
 Dotdotdot.prototype.componentDidUpdate = function() {
-  this.dotdotdot(ReactDOM.findDOMNode(this.container));
+  this.dotdotdot(this.container);
 };
 
 Dotdotdot.prototype.dotdotdot = function(container) {
