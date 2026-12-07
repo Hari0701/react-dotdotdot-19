@@ -222,7 +222,7 @@
       //Insert the custom HTML before the truncation character
       if (truncationHTMLContainer) {
         target.nodeValue = target.nodeValue.replace(opt.truncationChar, '');
-        element.innerHTML = target.nodeValue + ' ' + truncationHTMLContainer.innerHTML + opt.truncationChar;
+        element.innerHTML = escapeHTML(target.nodeValue) + ' ' + truncationHTMLContainer.innerHTML + opt.truncationChar;
       }
 
       //Search produced valid chunks
@@ -260,6 +260,11 @@
       } else {
         return truncate(target, maxHeight);
       }
+    }
+
+    // text read from the page must stay text when it is written back as HTML
+    function escapeHTML(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function applyEllipsis(elem, str) {
