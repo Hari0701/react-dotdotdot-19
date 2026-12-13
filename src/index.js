@@ -1,83 +1,61 @@
+'use client';
+'use strict';
 var React = require('react');
 var clamp = require('./clamp.js');
-var pick = require('object.pick');
-var PropTypes = require('prop-types');
+
+var OPTIONS = ['animate', 'clamp', 'splitOnChars', 'truncationChar', 'truncationHTML', 'useNativeClamp'];
 
 /**
- * multuline text-overflow: ellipsis
+ * Multiline text-overflow: ellipsis
  */
-function Dotdotdot() {
-  if(!(this instanceof Dotdotdot)) {
-    throw new TypeError("Cannot call a class as a function");
-  }
-  this.update = this.update.bind(this);
-  this.getContainerRef = function (container) {
-    this.container = container;
-  }.bind(this);
-}
-
-Dotdotdot.prototype = Object.create(React.Component.prototype);
-Dotdotdot.prototype.componentDidMount = function() {
-  window.addEventListener('resize', this.update, false);
-  // NOTE: It's possible, not all fonts are loaded on window.load
-  window.addEventListener('load', this.update, false);
-  this.dotdotdot(this.container);
-};
-Dotdotdot.prototype.componentWillUnmount = function() {
-  window.removeEventListener('resize', this.update, false);
-  window.removeEventListener('load', this.update, false);
-};
-Dotdotdot.prototype.componentDidUpdate = function() {
-  this.dotdotdot(this.container);
-};
-
-Dotdotdot.prototype.dotdotdot = function(container) {
-  if (!container) {
-    return;
+class Dotdotdot extends React.Component {
+  constructor(props) {
+    super(props);
+    this.update = this.update.bind(this);
+    this.getContainerRef = (container) => {
+      this.container = container;
+    };
   }
 
-  if (this.props.clamp) {
-    if (container.length) {
-      throw new Error('Please provide exacly one child to dotdotdot');
+  componentDidMount() {
+    window.addEventListener('resize', this.update, false);
+    // not all fonts may be loaded yet on window.load
+    window.addEventListener('load', this.update, false);
+    this.dotdotdot(this.container);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.update, false);
+    window.removeEventListener('load', this.update, false);
+  }
+
+  componentDidUpdate() {
+    this.dotdotdot(this.container);
+  }
+
+  dotdotdot(container) {
+    if (!container || !this.props.clamp) {
+      return;
     }
-    clamp(container, pick(this.props, [
-      'animate',
-      'clamp',
-      'splitOnChars',
-      'truncationChar',
-      'truncationHTML',
-      'useNativeClamp'
-    ]));
-  };
-};
-Dotdotdot.prototype.update = function() {
+    var options = {};
+    OPTIONS.forEach((name) => {
+      if (name in this.props) options[name] = this.props[name];
+    });
+    clamp(container, options);
+  }
+
+  update() {
     this.forceUpdate();
-};
+  }
 
-Dotdotdot.prototype.render = function() {
-  return React.createElement(
-    this.props.tagName,
-    {
-      ref: this.getContainerRef,
-      className: this.props.className
-    },
-    this.props.children
-  );
-};
-
-// Statics:
-Dotdotdot.propTypes = {
-  children: PropTypes.node,
-  clamp: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.number,
-    PropTypes.bool
-  ]).isRequired,
-  truncationChar: PropTypes.string,
-  useNativeClamp: PropTypes.bool,
-  className: PropTypes.string,
-  tagName: PropTypes.string
-};
+  render() {
+    return React.createElement(
+      this.props.tagName,
+      { ref: this.getContainerRef, className: this.props.className },
+      this.props.children
+    );
+  }
+}
 
 Dotdotdot.defaultProps = {
   truncationChar: '\u2026',
@@ -86,3 +64,4 @@ Dotdotdot.defaultProps = {
 };
 
 module.exports = Dotdotdot;
+module.exports.default = Dotdotdot;

@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-export interface DotdotdotProps extends React.HTMLProps<Dotdotdot> {
+export interface DotdotdotProps extends Omit<React.HTMLProps<Dotdotdot>, 'wrap'> {
   /**
    * The number of lines that should be displayed, a css pixel value for height
    * as a string (i.e. "100px"), or "auto" to try and fill the available space
@@ -14,7 +14,7 @@ export interface DotdotdotProps extends React.HTMLProps<Dotdotdot> {
   splitOnChars?: string[];
 
   /** Animate clamp */
-  animate?: boolean;
+  animate?: boolean | number;
 
   /**
    * The character to insert at the end of the HTML element after trunation is
