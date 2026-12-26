@@ -1,27 +1,34 @@
-React-dotdotdot
-================
-Cross-browser multiline text ellipsis for react
+# react-dotdotdot-19
 
-<img src="http://dotdotdot.frebsite.nl/img/preview.png" width="100%" border="0" />
+A drop-in replacement for [react-dotdotdot](https://github.com/CezaryDanielNowak/React-dotdotdot) that works with React 19. Multiline text ellipsis (line clamp).
 
+react-dotdotdot 1.3.1 calls `ReactDOM.findDOMNode`, which React 19 removed.
 
-Inspired by:
-https://github.com/BeSite/jQuery.dotdotdot
-
-Internally uses:
-https://www.npmjs.com/package/clamp-js
-
-Installation
-----------------
+```sh
+npm uninstall react-dotdotdot
+npm install react-dotdotdot-19
 ```
-npm install --save react-dotdotdot
+
+```diff
+- import Dotdotdot from 'react-dotdotdot';
++ import Dotdotdot from 'react-dotdotdot-19';
 ```
+
+**Do you need it?** CSS `line-clamp` covers plain multiline truncation. Use this package if you already use react-dotdotdot, or need `truncationHTML`, `splitOnChars` or a height to clamp to.
+
+## What changed
+
+- Works on React 16.8 to 19, with no dependencies and no `prop-types`.
+- With `truncationHTML`, your text is escaped, so it can no longer turn into HTML. `truncationHTML` itself is inserted as HTML: never build it from user input.
+- Code that relied on `propTypes` will not find them.
+
+The clamping logic is the original one, based on Clamp.js. MIT licensed, originally by Cezary Daniel Nowak.
 
 Sample usage
 ----------------
 ```
 import React from 'react'
-import Dotdotdot from 'react-dotdotdot'
+import Dotdotdot from 'react-dotdotdot-19'
 
 ...
 
@@ -60,53 +67,9 @@ Dotdotdot props:
 
 **tagName**: [default: `div`] (String). The type of HTML tag which will wrap the component's content.
 
-Notes
------------------
-React-dotdotdot is simple plugin, if you need more functionality, consider using react-truncate
-https://www.npmjs.com/package/react-truncate
-
-Known issues:
------------------
-- react-dotdotdot does not work with text containers with nested markup.
-- `padding-bottom` CSS rule breaks clamp
-- `line-height` units might be important for React-dotdotdot. We recommend `px` over `em`
-
-Changelog
------------------
-1.3.1
-- Update TypeScript definition to add missing props (thanks @tuxracer)
-- round line-height value from computed float value - IE11 fix (thanks @YoonjiJang)
-
-1.3.0
-- `useNativeClamp` prop is set to false by default, it was causing some issues.
-- Comments are not counted as a text anymore
-- Remove Github's `potential security vulnerability ` with `react-dom`
-
-1.2.4
-- Added TypeScript typings (thanks @vojty and @feimosi)
-
-1.2.3
-- Add the option to choose a tag other than `div` (thanks @Kalita-Roman)
-- Fix demo on Firefox
-- Added `.npmignore` to limit package size
-
-1.2.2
-- Revert: Fix break word for long text
-- Update documentation
-
-1.2.1
-- Update documentation
-- Re-trigger clamp on window.load
-- Allow for all params to passed to clamp-js (splitOnChars, animate, etc)
-
-1.2.0
-- Fix word breaking for long text (issues #21 and #15; Thanks @krzysztofczernek).
-- calculate correct height for many childs + clamp: 'auto' (thanks @rurquia)
-- Update dependencies to support react 16 (thanks @emersonbroga)
-
-1.0.17
-- Support for IE11, Edge and Firefox (thanks, @kkwiatkowski)
-
-1.0.16
-- Remove clamp-js from package.json dependencies, as it's not maintained anymore.
-- Bugfix for `TypeError: elem.lastChild is null` in Firefox.
+Known limits (as in the original)
+---------------------------------
+- Text containers with nested markup are not supported.
+- `padding-bottom` breaks the clamp.
+- Use `px` rather than `em` for `line-height`.
+- Once text is cut, making the window wider does not bring it back. Give the component a `key` that changes to redraw it.
