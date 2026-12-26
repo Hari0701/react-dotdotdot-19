@@ -38,7 +38,8 @@
         splitOnChars: options.splitOnChars || ['.', '-', '–', '—', ' '], //Split on sentences (periods), hypens, en-dashes, em-dashes, and words (spaces).
         animate: options.animate || false,
         truncationChar: options.truncationChar || '…',
-        truncationHTML: options.truncationHTML
+        truncationHTML: options.truncationHTML,
+        isCancelled: options.isCancelled
       },
 
       sty = element.style,
@@ -129,45 +130,19 @@
      * Gets an element's last child. That may be another node or a node's contents.
      */
     function getLastChild(elem) {
-      if (!elem.lastChild) {
-        return;
-      }
-      //Current element has children, need to go deeper and get last child as a text node
-      if (elem.lastChild.children && elem.lastChild.children.length > 0) {
-        return getLastChild(Array.prototype.slice.call(elem.children).pop());
-      } else if (
-        !elem.lastChild
-        || !elem.lastChild.nodeValue
-        || elem.lastChild.nodeValue == opt.truncationChar
-        || elem.lastChild.nodeType === Node.COMMENT_NODE
-      ) {
-        // Handle scenario where the last child is white-space node
-        var sibling = elem.lastChild;
-        do {
-          if (!sibling) {
-            return;
+      var node;
+      while ((node = elem.lastChild)) {
+        if (node.nodeType === 3 && node.nodeValue && node.nodeValue !== opt.truncationChar) {
+          return node;
+        }
+        if (node.nodeType === 1) {
+          var found = getLastChild(node);
+          if (found) {
+            return found;
           }
-          // TEXT_NODE
-          if (
-            sibling.nodeType === 3
-            && ['', opt.truncationChar].indexOf(sibling.nodeValue) === -1
-            && elem.lastChild.nodeType !== Node.COMMENT_NODE
-          ) {
-            return sibling;
-          }
-          if (sibling.lastChild) {
-            var lastChild = getLastChild(sibling);
-            if (lastChild) {
-              return lastChild;
-            }
-          }
-          //Current sibling is pretty useless
-          sibling.parentNode.removeChild(sibling);
-        } while (sibling = sibling.previousSibling);
-      }
-      //This is the last child we want, return it
-      else {
-        return elem.lastChild;
+        }
+        // empty, a comment or an element with no text left: drop it and look before it
+        elem.removeChild(node);
       }
     }
 
@@ -190,7 +165,7 @@
         lastChunk = null;
       }
 
-      var nodeValue = target.nodeValue.replace(opt.truncationChar, '');
+      var nodeValue = stripEllipsis(target.nodeValue);
 
       //Grab the next chunks
       if (!chunks) {
@@ -221,7 +196,7 @@
 
       //Insert the custom HTML before the truncation character
       if (truncationHTMLContainer) {
-        target.nodeValue = target.nodeValue.replace(opt.truncationChar, '');
+        target.nodeValue = stripEllipsis(target.nodeValue);
         element.innerHTML = escapeHTML(target.nodeValue) + ' ' + truncationHTMLContainer.innerHTML + opt.truncationChar;
       }
 
@@ -255,11 +230,18 @@
       //If you get here it means still too big, let's keep truncating
       if (opt.animate) {
         setTimeout(function() {
+          if (opt.isCancelled && opt.isCancelled()) return;
           truncate(target, maxHeight);
         }, opt.animate === true ? 10 : opt.animate);
       } else {
         return truncate(target, maxHeight);
       }
+    }
+
+    // only the mark added at the end, not the same character inside the text
+    function stripEllipsis(text) {
+      var mark = opt.truncationChar;
+      return text.slice(-mark.length) === mark ? text.slice(0, -mark.length) : text;
     }
 
     // text read from the page must stay text when it is written back as HTML
@@ -292,7 +274,10 @@
         sty.height = opt.clamp + 'px';
       }
     } else {
-      var height = getMaxHeight(clampValue);
+      // clientHeight includes padding, so the limit has to as well
+      var height = getMaxHeight(clampValue) +
+        (parseFloat(computeStyle(element, 'padding-top')) || 0) +
+        (parseFloat(computeStyle(element, 'padding-bottom')) || 0);
       if (height < element.clientHeight) {
         clampedText = truncate(getLastChild(element), height);
       }

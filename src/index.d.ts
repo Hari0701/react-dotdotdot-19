@@ -5,7 +5,7 @@ export interface DotdotdotProps extends Omit<React.HTMLProps<Dotdotdot>, 'wrap'>
    * The number of lines that should be displayed, a css pixel value for height
    * as a string (i.e. "100px"), or "auto" to try and fill the available space
    */
-  clamp: string | number | 'auto';
+  clamp: string | number | boolean;
 
   /** Use -webkit-line-clamp available in WebKit (Chrome, Safari) only */
   useNativeClamp?: boolean;
