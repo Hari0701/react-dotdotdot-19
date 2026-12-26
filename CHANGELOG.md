@@ -4,6 +4,11 @@
 
 - Uses the container ref instead of `findDOMNode`, so it works on React 19.
 - Text is escaped before being written back when `truncationHTML` is used.
+- Text comes back when the box gets wider or `clamp` changes. The box is watched with `ResizeObserver`.
+- Nested markup is cut correctly.
+- Top and bottom padding no longer break the line count.
+- A `truncationChar` that also appears in the text no longer eats it.
+- An `animate` run stops when the content changes or the component is removed.
 - Includes the unreleased upstream fix for `getComputedStyle(...)` returning null.
 - Removed the `object.pick` and `prop-types` dependencies.
 

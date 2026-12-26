@@ -19,6 +19,7 @@ npm install react-dotdotdot-19
 ## What changed
 
 - Works on React 16.8 to 19, with no dependencies and no `prop-types`.
+- Fixes from the original's open issues: text comes back when there is more room or `clamp` changes; nested markup is cut; padding is allowed for; a space as `truncationChar` no longer removes spaces.
 - With `truncationHTML`, your text is escaped, so it can no longer turn into HTML. `truncationHTML` itself is inserted as HTML: never build it from user input.
 - Code that relied on `propTypes` will not find them.
 
@@ -67,9 +68,7 @@ Dotdotdot props:
 
 **tagName**: [default: `div`] (String). The type of HTML tag which will wrap the component's content.
 
-Known limits (as in the original)
----------------------------------
-- Text containers with nested markup are not supported.
-- `padding-bottom` breaks the clamp.
-- Use `px` rather than `em` for `line-height`.
-- Once text is cut, making the window wider does not bring it back. Give the component a `key` that changes to redraw it.
+Known limits
+------------
+- One unbroken word wider than the box does not wrap by itself. Add `overflow-wrap: anywhere` or `word-break: break-all`.
+- Content that changes by itself (a child with its own state) is not re-clamped until the component re-renders.
